@@ -22,8 +22,9 @@ Live deployment: [https://just-tech-news.vercel.app](https://just-tech-news.verc
 - Lets users sign up, log in, and keep an authenticated session.
 - Lets authenticated users create, tag, edit, and delete their own posts.
 - Lets authenticated users comment on posts and upvote each post once.
+- Lets authenticated users save posts into a personal reading list.
 - Lets visitors search, sort, paginate, and browse topic feeds.
-- Shows public post lists, topic pages, post detail pages, comment threads, and ownership-aware dashboard controls.
+- Shows public post lists, topic pages, post detail pages, comment threads, public user profiles, and ownership-aware dashboard controls.
 - Runs locally with a traditional Express server and can deploy through Vercel or Netlify serverless adapters.
 
 ## MVP Features
@@ -32,6 +33,9 @@ Live deployment: [https://just-tech-news.vercel.app](https://just-tech-news.verc
 - Session storage through MySQL-backed `connect-session-sequelize`
 - Owner-only post, comment, and account mutations
 - One vote per user per post
+- Saved posts/bookmarks for logged-in users
+- Dashboard tabs for posts, saved stories, and comments
+- Read-only public contribution profiles
 - Topic tags, topic pages, search, feed sorting, and pagination
 - Inline form errors and loading states
 - Responsive dark UI for desktop, tablet, and mobile
@@ -124,7 +128,7 @@ For release QA, also verify the DB-backed browser flow:
 
 1. Load schema and seed data.
 2. Start `npm start`.
-3. Verify search, sort tabs, topic pages, pagination, signup, login, create post with tags, edit tags, comment, upvote, delete post, logout, protected-route redirect, and `/healthz`.
+3. Verify search, sort tabs, topic pages, pagination, signup, login, save/unsave, dashboard saved/comments tabs, public profiles, create post with tags, edit tags, comment, upvote, delete post, logout, protected-route redirect, and `/healthz`.
 4. Check desktop, tablet, and mobile layouts for overflow, cramped controls, and broken visual states.
 
 ## Deployment Notes
@@ -156,12 +160,12 @@ Shipped in the MVP:
 - Serverless-ready Express runtime
 - Lint, tests, dependency audits, and CI workflow
 - Discovery v1: tags, search, sorting, topic feeds, pagination, and seeded tech topics
+- Personalization v1: saved posts, dashboard tabs, and public contribution profiles
 
 Future improvements:
 
 - Add password reset and email verification
-- Add saved posts/bookmarks and dashboard tabs
-- Add user profile pages with public contribution history
+- Add editable profile fields, avatars, and profile links
 - Add CSRF protection and rate limiting before broad public traffic
 - Add end-to-end browser tests in CI
 - Add admin moderation tools for spam or broken links

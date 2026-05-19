@@ -11,8 +11,30 @@
   </div>
   {{/if}}
   <div class="meta">
-    {{vote_count}} {{format_plural "point" vote_count}} by {{display_user user}} on {{format_date created_at}}
+    {{vote_count}} {{format_plural "point" vote_count}} by
+    {{#if user.id}}
+    <a href="/users/{{user.id}}">{{display_user user}}</a>
+    {{else}}
+    {{display_user user}}
+    {{/if}}
+    on {{format_date created_at}}
     |
     <a href="/post/{{id}}">{{comments.length}} {{format_plural "comment" comments.length}}</a>
+  </div>
+  <div class="post-actions" data-status-scope>
+    {{#if @root.loggedIn}}
+    <button
+      type="button"
+      class="save-post-btn secondary-action"
+      data-post-id="{{id}}"
+      data-saved="{{#if is_saved}}true{{else}}false{{/if}}"
+      data-loading-text="{{#if is_saved}}Removing...{{else}}Saving...{{/if}}"
+    >
+      {{#if is_saved}}Saved{{else}}Save{{/if}}
+    </button>
+    <span class="form-status inline-status" data-status role="status" aria-live="polite"></span>
+    {{else}}
+    <a class="save-login-link" href="/login">Log in to save</a>
+    {{/if}}
   </div>
 </article>

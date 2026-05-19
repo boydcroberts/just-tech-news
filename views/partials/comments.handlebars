@@ -2,7 +2,12 @@
   {{#each this}}
   <section class="comment">
     <div class="meta">
-      {{display_user user}} on {{format_date created_at}}
+      {{#if user.id}}
+      <a href="/users/{{user.id}}">{{display_user user}}</a>
+      {{else}}
+      {{display_user user}}
+      {{/if}}
+      on {{format_date created_at}}
     </div>
     <div class="text">
       {{comment_text}}

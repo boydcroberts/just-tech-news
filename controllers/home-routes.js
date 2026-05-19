@@ -1,14 +1,17 @@
 const { URLSearchParams } = require('url');
 const router = require('express').Router();
-const { Post, Tag } = require('../models');
+const { Comment, Post, Tag, User } = require('../models');
 const { asyncHandler, httpError } = require('../utils/http');
+const { getProfileStats, publicProfileAttributes } = require('../utils/profile');
 const {
   buildPagination,
   fetchDiscoveryPosts,
   normalizeDiscoveryQuery,
   postAttributes,
-  postInclude
+  postInclude,
+  postOrder
 } = require('../utils/post-query');
+const { markSavedPosts } = require('../utils/saved-posts');
 const { validateSlug } = require('../utils/validation');
 
 const sortLabels = {
@@ -76,7 +79,7 @@ const buildDiscoveryViewModel = ({ req, filters, tags, pagination, topic = null 
 const renderDiscoveryPage = async (req, res, overrides = {}) => {
   const filters = normalizeDiscoveryQuery({ ...req.query, ...overrides });
   const [tags, postData] = await Promise.all([getTags(), fetchDiscoveryPosts(Post, filters)]);
-  const posts = postData.rows.map(post => post.get({ plain: true }));
+  const posts = await markSavedPosts(postData.rows, req.session.user_id);
   const pagination = buildPagination({
     count: postData.count,
     page: filters.page,
@@ -136,9 +139,66 @@ router.get(
     }
 
     const post = postData.get({ plain: true });
+    const [markedPost] = await markSavedPosts([post], req.session.user_id);
 
     res.render('single-post', {
-      post,
+      post: markedPost,
+      loggedIn: req.session.loggedIn
+    });
+  })
+);
+
+router.get(
+  '/users/:id',
+  asyncHandler(async (req, res) => {
+    const userId = Number(req.params.id);
+
+    if (!Number.isInteger(userId) || userId < 1) {
+      throw httpError(400, 'A valid user id is required.');
+    }
+
+    const user = await User.findByPk(userId, {
+      attributes: publicProfileAttributes
+    });
+
+    if (!user) {
+      throw httpError(404, 'No user found with this id.');
+    }
+
+    const [stats, postData, commentData] = await Promise.all([
+      getProfileStats(userId),
+      Post.findAll({
+        where: {
+          user_id: userId
+        },
+        attributes: postAttributes(),
+        include: postInclude(),
+        order: postOrder('newest'),
+        limit: 10
+      }),
+      Comment.findAll({
+        where: {
+          user_id: userId
+        },
+        attributes: ['id', 'comment_text', 'post_id', 'created_at'],
+        include: [
+          {
+            model: Post,
+            attributes: ['id', 'title']
+          }
+        ],
+        order: [['created_at', 'DESC']],
+        limit: 10
+      })
+    ]);
+    const posts = await markSavedPosts(postData, req.session.user_id);
+    const comments = commentData.map(comment => comment.get({ plain: true }));
+
+    res.render('profile', {
+      profileUser: user.get({ plain: true }),
+      stats,
+      posts,
+      comments,
       loggedIn: req.session.loggedIn
     });
   })

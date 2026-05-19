@@ -1,0 +1,52 @@
+<section class="profile-header panel-section">
+  <div>
+    <p class="eyebrow">Profile</p>
+    <h2>{{profileUser.username}}</h2>
+  </div>
+  <div class="profile-stats" aria-label="Profile stats">
+    <span><strong>{{stats.postCount}}</strong> posts</span>
+    <span><strong>{{stats.commentCount}}</strong> comments</span>
+    <span><strong>{{stats.receivedUpvotes}}</strong> received upvotes</span>
+  </div>
+</section>
+
+<section class="profile-grid">
+  <div class="panel-section">
+    <h2>Recent Posts</h2>
+    <ol>
+      {{#each posts as |post|}}
+      <li>
+        {{> post-info post}}
+      </li>
+      {{else}}
+      <li class="empty-state">{{profileUser.username}} has not posted yet.</li>
+      {{/each}}
+    </ol>
+  </div>
+
+  <div class="panel-section">
+    <h2>Recent Comments</h2>
+    <div class="comments">
+      {{#each comments as |comment|}}
+      <section class="comment">
+        <div class="meta">
+          {{#if comment.post.id}}
+          On <a href="/post/{{comment.post.id}}">{{comment.post.title}}</a> · {{format_date comment.created_at}}
+          {{else}}
+          On a removed post · {{format_date comment.created_at}}
+          {{/if}}
+        </div>
+        <div class="text">
+          {{comment.comment_text}}
+        </div>
+      </section>
+      {{else}}
+      <p class="empty-state">{{profileUser.username}} has not commented yet.</p>
+      {{/each}}
+    </div>
+  </div>
+</section>
+
+{{#if loggedIn}}
+<script src="/javascript/save-post.js"></script>
+{{/if}}

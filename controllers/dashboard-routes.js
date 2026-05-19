@@ -1,8 +1,10 @@
 const router = require('express').Router();
-const { Post, Tag } = require('../models');
+const { Comment, Post, SavedPost, Tag } = require('../models');
 const withAuth = require('../utils/auth');
 const { asyncHandler, httpError } = require('../utils/http');
 const { postAttributes, postInclude, postOrder } = require('../utils/post-query');
+const { markSavedPosts } = require('../utils/saved-posts');
+const { buildDashboardTabs, normalizeDashboardTab } = require('../utils/dashboard-tabs');
 
 const getTags = () =>
   Tag.findAll({
@@ -14,7 +16,8 @@ router.get(
   '/',
   withAuth,
   asyncHandler(async (req, res) => {
-    const [postData, tagData] = await Promise.all([
+    const activeTab = normalizeDashboardTab(req.query.tab);
+    const [postData, tagData, savedPostData, commentData] = await Promise.all([
       Post.findAll({
         where: {
           user_id: req.session.user_id
@@ -23,12 +26,57 @@ router.get(
         include: postInclude(),
         order: postOrder()
       }),
-      getTags()
+      getTags(),
+      SavedPost.findAll({
+        where: {
+          user_id: req.session.user_id
+        },
+        attributes: ['post_id', 'created_at'],
+        include: [
+          {
+            model: Post,
+            attributes: postAttributes(),
+            include: postInclude()
+          }
+        ],
+        order: [['created_at', 'DESC']]
+      }),
+      Comment.findAll({
+        where: {
+          user_id: req.session.user_id
+        },
+        attributes: ['id', 'comment_text', 'post_id', 'created_at'],
+        include: [
+          {
+            model: Post,
+            attributes: ['id', 'title']
+          }
+        ],
+        order: [['created_at', 'DESC']]
+      })
     ]);
-    const posts = postData.map(post => post.get({ plain: true }));
+    const posts = await markSavedPosts(postData, req.session.user_id);
     const tags = tagData.map(tag => tag.get({ plain: true }));
+    const savedPosts = savedPostData
+      .map(savedPost => savedPost.post)
+      .filter(Boolean)
+      .map(post => ({
+        ...post.get({ plain: true }),
+        is_saved: true
+      }));
+    const comments = commentData.map(comment => comment.get({ plain: true }));
 
-    res.render('dashboard', { posts, tags, loggedIn: true });
+    res.render('dashboard', {
+      posts,
+      tags,
+      savedPosts,
+      comments,
+      tabs: buildDashboardTabs(activeTab),
+      showPostsTab: activeTab === 'posts',
+      showSavedTab: activeTab === 'saved',
+      showCommentsTab: activeTab === 'comments',
+      loggedIn: true
+    });
   })
 );
 

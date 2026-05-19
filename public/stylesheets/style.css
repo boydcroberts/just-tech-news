@@ -292,6 +292,40 @@ section ol > li:first-child {
   font-size: 0.95rem;
 }
 
+.post-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.secondary-action {
+  min-height: 34px;
+  padding: 0 12px;
+  color: var(--text);
+  background-color: rgba(31, 39, 54, 0.92);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+
+.secondary-action:hover,
+.secondary-action:focus-visible {
+  color: #071016;
+  background-color: var(--success);
+}
+
+.save-login-link {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.inline-status {
+  min-height: auto;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
 .tag-row {
   display: flex;
   gap: 8px;
@@ -490,6 +524,66 @@ section {
   border-radius: 8px;
 }
 
+.dashboard-panel {
+  margin-bottom: 22px;
+}
+
+.dashboard-header,
+.profile-header {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dashboard-tabs,
+.profile-stats {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.dashboard-tabs a {
+  min-height: 36px;
+  padding: 8px 12px;
+  color: var(--muted);
+  background-color: rgba(16, 21, 31, 0.72);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  font-size: 0.92rem;
+}
+
+.dashboard-tabs a.active {
+  color: #071016;
+  background-color: var(--link);
+  border-color: var(--link);
+}
+
+.profile-stats span {
+  display: grid;
+  gap: 2px;
+  min-width: 118px;
+  padding: 10px 12px;
+  color: var(--muted);
+  background-color: rgba(16, 21, 31, 0.68);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+
+.profile-stats strong {
+  color: var(--text);
+  font-size: 1.22rem;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+  gap: 22px;
+  align-items: start;
+}
+
 .new-post-form,
 .edit-post-form,
 .comment-form,
@@ -613,11 +707,16 @@ footer {
   }
 
   .site-header,
-  .auth-grid {
+  .auth-grid,
+  .dashboard-header,
+  .profile-header,
+  .profile-grid {
     grid-template-columns: 1fr;
   }
 
-  .site-header {
+  .site-header,
+  .dashboard-header,
+  .profile-header {
     align-items: flex-start;
     flex-direction: column;
   }
@@ -658,7 +757,8 @@ footer {
   }
 
   .sort-tabs a,
-  .topic-strip a {
+  .topic-strip a,
+  .dashboard-tabs a {
     flex: 1 1 auto;
     text-align: center;
   }

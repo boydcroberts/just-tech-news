@@ -22,6 +22,7 @@ const buildCommentCountAttribute = () => [
 
 const postAttributes = () => [
   'id',
+  'user_id',
   'post_url',
   'title',
   'created_at',
@@ -34,7 +35,7 @@ const commentInclude = () => ({
   attributes: ['id', 'comment_text', 'post_id', 'user_id', 'created_at'],
   include: {
     model: User,
-    attributes: ['username']
+    attributes: ['id', 'username']
   }
 });
 
@@ -54,7 +55,7 @@ const postInclude = ({
   includeComments = true,
   tag = '',
   tagAttributes,
-  authorAttributes = ['username']
+  authorAttributes = ['id', 'username']
 } = {}) => {
   const include = [tagInclude({ tag, attributes: tagAttributes })];
 

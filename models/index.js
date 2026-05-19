@@ -5,6 +5,7 @@ const Vote = require('./Vote');
 const Comment = require('./Comment');
 const Tag = require('./Tag');
 const PostTag = require('./PostTag');
+const SavedPost = require('./SavedPost');
 
 // create associations
 User.hasMany(Post, {
@@ -102,4 +103,38 @@ Tag.hasMany(PostTag, {
   foreignKey: 'tag_id'
 });
 
-module.exports = { User, Post, Vote, Comment, Tag, PostTag };
+User.belongsToMany(Post, {
+  through: SavedPost,
+  as: 'saved_posts',
+  foreignKey: 'user_id',
+  otherKey: 'post_id',
+  onDelete: 'CASCADE'
+});
+
+Post.belongsToMany(User, {
+  through: SavedPost,
+  as: 'saved_by_users',
+  foreignKey: 'post_id',
+  otherKey: 'user_id',
+  onDelete: 'CASCADE'
+});
+
+SavedPost.belongsTo(User, {
+  foreignKey: 'user_id',
+  onDelete: 'CASCADE'
+});
+
+SavedPost.belongsTo(Post, {
+  foreignKey: 'post_id',
+  onDelete: 'CASCADE'
+});
+
+User.hasMany(SavedPost, {
+  foreignKey: 'user_id'
+});
+
+Post.hasMany(SavedPost, {
+  foreignKey: 'post_id'
+});
+
+module.exports = { User, Post, Vote, Comment, Tag, PostTag, SavedPost };
