@@ -2,11 +2,13 @@ const router = require('express').Router();
 const { Post, SavedPost } = require('../../models');
 const withAuth = require('../../utils/auth');
 const { asyncHandler, httpError } = require('../../utils/http');
+const { writeRateLimit } = require('../../utils/rate-limit');
 const { requirePositiveInteger } = require('../../utils/validation');
 
 router.post(
   '/',
   withAuth,
+  writeRateLimit,
   asyncHandler(async (req, res) => {
     const postId = requirePositiveInteger(req.body.post_id, 'A valid post id is required.');
     const post = await Post.findByPk(postId);
@@ -33,6 +35,7 @@ router.post(
 router.delete(
   '/:post_id',
   withAuth,
+  writeRateLimit,
   asyncHandler(async (req, res) => {
     const postId = requirePositiveInteger(req.params.post_id, 'A valid post id is required.');
     const deletedCount = await SavedPost.destroy({

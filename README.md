@@ -36,6 +36,7 @@ Live deployment: [https://just-tech-news.vercel.app](https://just-tech-news.verc
 - Saved posts/bookmarks for logged-in users
 - Dashboard tabs for posts, saved stories, and comments
 - Read-only public contribution profiles
+- Lightweight rate limiting for auth and write endpoints
 - Topic tags, topic pages, search, feed sorting, and pagination
 - Inline form errors and loading states
 - Responsive dark UI for desktop, tablet, and mobile
@@ -166,7 +167,7 @@ Future improvements:
 
 - Add password reset and email verification
 - Add editable profile fields, avatars, and profile links
-- Add CSRF protection and rate limiting before broad public traffic
+- Add CSRF protection before broad public traffic
 - Add end-to-end browser tests in CI
 - Add admin moderation tools for spam or broken links
 - Add safe link preview cards after SSRF protections are in place
@@ -185,6 +186,7 @@ Future improvements:
 - Production requires `SESSION_SECRET`.
 - Session cookies are `httpOnly`, `sameSite=lax`, and secure in production.
 - Public user endpoints avoid returning email addresses.
+- Auth and write endpoints have conservative in-memory rate limits.
 - External post links use `rel="noopener noreferrer"`.
 - Link previews are not fetched server-side yet, which avoids SSRF risk until a safe fetch policy exists.
 

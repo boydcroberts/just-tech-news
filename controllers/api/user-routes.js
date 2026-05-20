@@ -2,6 +2,7 @@ const router = require('express').Router();
 const { User, Post, Comment, Vote } = require('../../models');
 const withAuth = require('../../utils/auth');
 const { asyncHandler, httpError } = require('../../utils/http');
+const { authRateLimit, writeRateLimit } = require('../../utils/rate-limit');
 
 const USER_FIELDS = ['username', 'email', 'password'];
 const PUBLIC_USER_ATTRIBUTES = ['id', 'username'];
@@ -108,6 +109,7 @@ router.get(
 
 router.post(
   '/',
+  authRateLimit,
   asyncHandler(async (req, res) => {
     const user = await User.create({
       username: req.body.username,
@@ -127,6 +129,7 @@ router.post(
 
 router.post(
   '/login',
+  authRateLimit,
   asyncHandler(async (req, res) => {
     const user = await User.findOne({
       where: {
@@ -162,6 +165,7 @@ router.post(
 router.put(
   '/:id',
   withAuth,
+  writeRateLimit,
   asyncHandler(async (req, res) => {
     requireSelf(req, req.params.id);
 
@@ -189,6 +193,7 @@ router.put(
 router.delete(
   '/:id',
   withAuth,
+  writeRateLimit,
   asyncHandler(async (req, res) => {
     requireSelf(req, req.params.id);
 

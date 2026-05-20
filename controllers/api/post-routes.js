@@ -2,6 +2,7 @@ const router = require('express').Router();
 const { Post, User, Comment, Vote, Tag } = require('../../models');
 const withAuth = require('../../utils/auth');
 const { asyncHandler, httpError } = require('../../utils/http');
+const { writeRateLimit } = require('../../utils/rate-limit');
 const {
   buildPagination,
   fetchDiscoveryPosts,
@@ -67,6 +68,7 @@ router.get(
 router.post(
   '/',
   withAuth,
+  writeRateLimit,
   asyncHandler(async (req, res) => {
     const title = normalizeText(req.body.title);
     const post_url = validateHttpUrl(req.body.post_url);
@@ -91,6 +93,7 @@ router.post(
 router.put(
   '/upvote',
   withAuth,
+  writeRateLimit,
   asyncHandler(async (req, res) => {
     const postId = requirePositiveInteger(req.body.post_id, 'A valid post id is required.');
     const post = await Post.findByPk(postId);
@@ -111,6 +114,7 @@ router.put(
 router.put(
   '/:id',
   withAuth,
+  writeRateLimit,
   asyncHandler(async (req, res) => {
     const title = normalizeText(req.body.title);
     const tagIds = await getExistingTagIds(validateTagIds(req.body.tag_ids));
@@ -139,6 +143,7 @@ router.put(
 router.delete(
   '/:id',
   withAuth,
+  writeRateLimit,
   asyncHandler(async (req, res) => {
     const deletedCount = await Post.destroy({
       where: {

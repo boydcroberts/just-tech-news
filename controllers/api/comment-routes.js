@@ -2,6 +2,7 @@ const router = require('express').Router();
 const { Comment } = require('../../models');
 const withAuth = require('../../utils/auth');
 const { asyncHandler, httpError } = require('../../utils/http');
+const { writeRateLimit } = require('../../utils/rate-limit');
 
 router.get(
   '/',
@@ -14,6 +15,7 @@ router.get(
 router.post(
   '/',
   withAuth,
+  writeRateLimit,
   asyncHandler(async (req, res) => {
     const commentText =
       typeof req.body.comment_text === 'string' ? req.body.comment_text.trim() : '';
@@ -35,6 +37,7 @@ router.post(
 router.delete(
   '/:id',
   withAuth,
+  writeRateLimit,
   asyncHandler(async (req, res) => {
     const deletedCount = await Comment.destroy({
       where: {
