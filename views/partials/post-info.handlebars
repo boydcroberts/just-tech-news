@@ -1,8 +1,12 @@
 <article class="post">
-  <div class="title">
-    <a href="{{post_url}}" target="_blank" rel="noopener noreferrer">{{title}}</a>
-    <span>({{format_url post_url}})</span>
+  <div class="post-topline">
+    <a class="source-chip" href="{{post_url}}" target="_blank" rel="noopener noreferrer">
+      {{format_url post_url}}
+    </a>
   </div>
+  <h3 class="title">
+    <a href="{{post_url}}" target="_blank" rel="noopener noreferrer">{{title}}</a>
+  </h3>
   {{#if tags.length}}
   <div class="tag-row">
     {{#each tags as |tag|}}
@@ -10,15 +14,17 @@
     {{/each}}
   </div>
   {{/if}}
-  <div class="meta">
-    {{vote_count}} {{format_plural "point" vote_count}} by
-    {{#if user.id}}
-    <a href="/users/{{user.id}}">{{display_user user}}</a>
-    {{else}}
-    {{display_user user}}
-    {{/if}}
-    on {{format_date created_at}}
-    |
+  <div class="meta post-meta">
+    <span>{{vote_count}} {{format_plural "point" vote_count}}</span>
+    <span>
+      by
+      {{#if user.id}}
+      <a href="/users/{{user.id}}">{{display_user user}}</a>
+      {{else}}
+      {{display_user user}}
+      {{/if}}
+    </span>
+    <span>{{format_date created_at}}</span>
     <a href="/post/{{id}}">{{comments.length}} {{format_plural "comment" comments.length}}</a>
   </div>
   <div class="post-actions" data-status-scope>

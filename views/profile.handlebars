@@ -2,6 +2,9 @@
   <div>
     <p class="eyebrow">Profile</p>
     <h2>{{profileUser.username}}</h2>
+    <p class="profile-summary">
+      Public contribution profile for posted links, discussion activity, and community signal.
+    </p>
   </div>
   <div class="profile-stats" aria-label="Profile stats">
     <span><strong>{{stats.postCount}}</strong> posts</span>
@@ -12,7 +15,10 @@
 
 <section class="profile-grid">
   <div class="panel-section">
-    <h2>Recent Posts</h2>
+    <div class="section-heading">
+      <h2>Recent Posts</h2>
+      <span>Latest links</span>
+    </div>
     <ol>
       {{#each posts as |post|}}
       <li>
@@ -25,7 +31,10 @@
   </div>
 
   <div class="panel-section">
-    <h2>Recent Comments</h2>
+    <div class="section-heading">
+      <h2>Recent Comments</h2>
+      <span>Discussion trail</span>
+    </div>
     <div class="comments">
       {{#each comments as |comment|}}
       <section class="comment">

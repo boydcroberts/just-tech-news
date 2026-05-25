@@ -1,21 +1,32 @@
-{{> post-info post}}
+<section class="post-detail-shell">
+  <p class="eyebrow">Discussion</p>
+  {{> post-info post}}
+</section>
 
 {{#if loggedIn}}
-<form class="comment-form" data-status-scope>
-  <div>
-    <label for="comment-body">Comment</label>
-    <textarea id="comment-body" name="comment-body" required></textarea>
-  </div>
+<section class="comment-composer">
+  <form class="comment-form" data-status-scope>
+    <div>
+      <label for="comment-body">Add context</label>
+      <textarea id="comment-body" name="comment-body" required></textarea>
+    </div>
 
-  <div>
-    <button type="submit" data-loading-text="Posting...">Add comment</button>
-    <button type="button" class="upvote-btn" data-loading-text="Upvoting...">Upvote</button>
-  </div>
-  <p class="form-status" data-status role="status" aria-live="polite"></p>
-</form>
+    <div class="comment-actions">
+      <button type="submit" data-loading-text="Posting...">Add comment</button>
+      <button type="button" class="upvote-btn" data-loading-text="Upvoting...">Upvote</button>
+    </div>
+    <p class="form-status" data-status role="status" aria-live="polite"></p>
+  </form>
+</section>
 {{/if}}
 
-{{> comments post.comments}}
+<section class="discussion-section">
+  <div class="section-heading">
+    <h2>Discussion</h2>
+    <span>{{post.comments.length}} {{format_plural "comment" post.comments.length}}</span>
+  </div>
+  {{> comments post.comments}}
+</section>
 
 {{#if loggedIn}}
 <script src="/javascript/comment.js"></script>

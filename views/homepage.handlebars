@@ -11,7 +11,23 @@
     </p>
   </div>
 
-  <a class="btn secondary" href="/topics">Browse topics</a>
+  <div class="hero-actions">
+    <div class="hero-metrics" aria-label="Feed summary">
+      <span>
+        <strong>{{#if pagination.count}}{{pagination.count}}{{else}}0{{/if}}</strong>
+        stories
+      </span>
+      <span>
+        <strong>{{#if topic}}Topic{{else}}All{{/if}}</strong>
+        feed
+      </span>
+      <span>
+        <strong>{{#if sortOptions.length}}{{sortOptions.length}}{{else}}3{{/if}}</strong>
+        sort modes
+      </span>
+    </div>
+    <a class="btn secondary" href="/topics">Browse topics</a>
+  </div>
 </section>
 
 <section class="discovery-controls">
@@ -37,7 +53,7 @@
     {{/each}}
   </nav>
 
-  <div class="topic-strip" aria-label="Topics">
+  <div class="topic-strip" aria-label="Topics" tabindex="0">
     <a class="{{#unless topic}}active{{/unless}}" href="/">All</a>
     {{#each tagOptions as |tag|}}
     <a class="{{#if tag.active}}active{{/if}}" href="{{tag.href}}">{{tag.name}}</a>
