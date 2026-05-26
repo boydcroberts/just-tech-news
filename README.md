@@ -7,7 +7,8 @@
 ![Jest](https://img.shields.io/badge/Jest-30.x-C21325?style=flat&logo=jest&logoColor=white)
 ![License](https://img.shields.io/badge/License-ISC-blue?style=flat)
 
-Just Tech News is a full-stack tech-news discovery app built with Express, Handlebars, Sequelize, and MySQL. Users can create an account, publish links, tag stories by topic, search the feed, discuss posts, and upvote stories in a focused Hacker News-style workflow.
+Just Tech News is a full-stack Node.js portfolio application for creating, discovering, and discussing technology links.
+It uses Express, Handlebars, Sequelize, and MySQL with server-rendered views and lightweight serverless entry points for Vercel and Netlify.
 
 Live deployment: [https://just-tech-news.vercel.app](https://just-tech-news.vercel.app)
 
@@ -17,45 +18,45 @@ Live deployment: [https://just-tech-news.vercel.app](https://just-tech-news.verc
 
 ![Mobile discovery feed](docs/screenshots/mobile-discovery.png)
 
-## What It Does
+## Project status
 
-- Lets users sign up, log in, and keep an authenticated session.
-- Lets authenticated users create, tag, edit, and delete their own posts.
-- Lets authenticated users comment on posts and upvote each post once.
-- Lets authenticated users save posts into a personal reading list.
-- Lets visitors search, sort, paginate, and browse topic feeds.
-- Shows public post lists, topic pages, post detail pages, comment threads, public user profiles, and ownership-aware dashboard controls.
-- Runs locally with a traditional Express server and can deploy through Vercel or Netlify serverless adapters.
+- **MVP delivered:** account + session flow, post create/edit/delete, topic discovery, comments, upvotes, saved posts, public profiles, dashboard tabs, and rate limiting.
+- **Production posture:** not fully hardened yet. Route handlers and auth checks are present, but CSRF and full deployment readiness are planned improvements.
 
-## MVP Features
+## What it does
 
-- Secure password hashing with `bcryptjs`
-- Session storage through MySQL-backed `connect-session-sequelize`
-- Owner-only post, comment, and account mutations
-- One vote per user per post
-- Saved posts/bookmarks for logged-in users
-- Dashboard tabs for posts, saved stories, and comments
-- Read-only public contribution profiles
-- Lightweight rate limiting for auth and write endpoints
-- Topic tags, topic pages, search, feed sorting, and pagination
-- Inline form errors and loading states
-- Responsive dark UI for desktop, tablet, and mobile
-- Public API responses that avoid exposing user email addresses
-- Health check endpoint at `GET /healthz`
-- CI-ready lint, unit tests, and npm audit commands
+- Sign up, log in, and maintain a session.
+- Create, edit, and delete posts with topic tags.
+- Browse posts with search, sort, topic filtering, and pagination.
+- Comment on posts and upvote each post once.
+- Save posts to a personal reading list.
+- View public contribution profiles and dashboard sections for posts/saved/comments.
+- Run as local Express server or serverless adapters.
 
-## Tech Stack
+## Tech stack
 
-| Area       | Tooling                                                 |
-| ---------- | ------------------------------------------------------- |
-| Server     | Node.js 20+, Express 4                                  |
-| Views      | Express Handlebars 6                                    |
-| Data       | MySQL 8+, Sequelize 6, mysql2                           |
-| Auth       | express-session, connect-session-sequelize, bcryptjs    |
-| Serverless | Vercel Node handler, Netlify Functions, serverless-http |
-| Quality    | Jest 30, ESLint 9, Prettier 3, GitHub Actions           |
+| Area | Stack |
+| --- | --- |
+| Server | Node.js 20+, Express 4 |
+| Views | Express-Handlebars |
+| Data | MySQL 8+, Sequelize, mysql2 |
+| Auth | express-session, connect-session-sequelize, bcryptjs |
+| Runtime targets | Vercel, Netlify Functions |
+| Quality | ESLint, Jest, GitHub Actions |
 
-## Local Setup
+## Architecture snapshot
+
+- `app.js`: Express application setup, middleware, health endpoint, and route mounting.
+- `server.js`: Local start script for Node runtime.
+- `api/index.js`: Vercel adapter.
+- `netlify/functions/server.js`: Netlify adapter.
+- `controllers/`: route handlers and route composition.
+- `models/`: Sequelize models and relationship definitions.
+- `utils/`: reusable query, validation, auth, and helper utilities.
+- `public/javascript/`: frontend interaction scripts.
+- `docs/screenshots/`: visual reference assets.
+
+## Local setup
 
 ```bash
 git clone https://github.com/coleyrockin/just-tech-news.git
@@ -64,135 +65,127 @@ npm install
 cp .env.example .env
 ```
 
-Create the database and seed it:
+Create a local database and load schema:
 
 ```bash
 mysql -u root -p < db/schema.sql
+```
+
+Apply migrations and seeds (optional for full sample data):
+
+```bash
 npm run migrate
 npm run seeds
 ```
 
-Start the app:
+Start:
 
 ```bash
 npm start
 ```
 
-Default local URL: [http://localhost:3001](http://localhost:3001)
+Default URL: `http://localhost:3001`
 
-## Environment Variables
+## Environment variables
 
-Copy `.env.example` to `.env` and fill in local values. `.env` is intentionally ignored and must never be committed.
+| Variable | Purpose |
+| --- | --- |
+| `SESSION_SECRET` | Required in production; session signing key |
+| `DATABASE_URL` | Preferred hosted MySQL connection string |
+| `JAWSDB_URL` | Hosted MySQL fallback |
+| `DB_NAME` | Local DB name |
+| `DB_USER` | Local DB user |
+| `DB_PASSWORD` | Local DB password |
+| `DB_HOST` | Local DB host (default `localhost`) |
+| `DB_PORT` | Local DB port |
+| `DB_SSL` | Set `true` when hosted MySQL requires SSL |
+| `PORT` | Local port (default `3001`) |
 
-| Variable         | Required            | Notes                                                         |
-| ---------------- | ------------------- | ------------------------------------------------------------- |
-| `SESSION_SECRET` | Production          | Required when `NODE_ENV=production`; use a long random value. |
-| `DATABASE_URL`   | Production          | Preferred hosted MySQL connection string.                     |
-| `JAWSDB_URL`     | Production fallback | Supported for Heroku/JawsDB-style deployments.                |
-| `DB_NAME`        | Local               | Defaults to `just_tech_news_db`.                              |
-| `DB_USER`        | Local               | MySQL user for local development.                             |
-| `DB_PASSWORD`    | Local               | MySQL password for local development.                         |
-| `DB_HOST`        | Local optional      | Defaults to `localhost`.                                      |
-| `DB_PORT`        | Local optional      | Defaults to `3306`.                                           |
-| `DB_SSL`         | Hosted DB dependent | Set to `true` when the hosted MySQL provider requires SSL.    |
-| `PORT`           | Local optional      | Defaults to `3001`.                                           |
+`.env` is intentionally gitignored.
 
 ## Scripts
 
-| Command                          | Purpose                               |
-| -------------------------------- | ------------------------------------- |
-| `npm start`                      | Start the local Express server.       |
-| `npm run migrate`                | Apply pending MySQL schema migrations. |
-| `npm run seeds`                  | Reset and seed database tables.       |
-| `npm test`                       | Run Jest tests.                       |
-| `npm run lint`                   | Run ESLint.                           |
-| `npm run check`                  | Run lint and tests.                   |
-| `npm run format`                 | Format supported files with Prettier. |
-| `npm run deploy:preview`         | Deploy a Vercel preview.              |
-| `npm run deploy:prod`            | Deploy to Vercel production.          |
-| `npm run netlify:dev`            | Run Netlify's local dev server.       |
-| `npm run netlify:deploy:preview` | Deploy a Netlify preview.             |
-| `npm run netlify:deploy:prod`    | Deploy to Netlify production.         |
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Start app with local Express server |
+| `npm run migrate` | Apply pending Sequelize migrations |
+| `npm run seeds` | Reset and seed local DB data |
+| `npm test` | Run Jest test suite |
+| `npm run lint` | Run ESLint |
+| `npm run check` | Run lint + tests together |
+| `npm run format` | Format source files with Prettier |
+| `npm run deploy:preview` | Vercel preview deploy |
+| `npm run deploy:prod` | Vercel production deploy |
+| `npm run netlify:dev` | Netlify local development |
+| `npm run netlify:deploy:preview` | Netlify preview deploy |
+| `npm run netlify:deploy:prod` | Netlify production deploy |
 
-## Testing And Validation
+## Testing and validation
 
-Run before pushing:
+### Baseline checks
 
 ```bash
+npm run lint
+npm test
 npm run check
-npm run migrate
 npm audit
 npm audit --omit=dev
 ```
 
-For release QA, also verify the DB-backed browser flow:
+### Current verification status
 
-1. Load schema and seed data.
-2. Start `npm start`.
-3. Verify search, sort tabs, topic pages, pagination, signup, login, save/unsave, dashboard saved/comments tabs, public profiles, create post with tags, edit tags, comment, upvote, delete post, logout, protected-route redirect, and `/healthz`.
-4. Check desktop, tablet, and mobile layouts for overflow, cramped controls, and broken visual states.
+- `npm run lint`: pass
+- `npm test`: pass (23 tests, 7 suites)
+- `npm run check`: pass
+- `npm audit`: pass, 0 vulnerabilities
+- `npm audit --omit=dev`: pass, 0 vulnerabilities
+- `npm run build`: not defined (currently fails with missing script)
+- `npm run migrate`: fails if local DB connection is unavailable or not configured
 
-## Deployment Notes
+### DB-backed manual QA
 
-The app has three runtime entry points:
+After DB is available:
+1. Start app with `npm start`.
+2. Validate route-level flows: login, signup, save/unsave, create post, edit post, delete post, comment, upvote, logout, dashboard tabs, profile, topic and search flows, `/healthz`.
+3. Validate desktop/tablet/mobile layouts and empty states.
 
-- `server.js` for local Node/Express.
-- `api/index.js` for Vercel's Node request/response runtime.
-- `netlify/functions/server.js` for Netlify Functions through `serverless-http`.
+## Deployment
 
-The Vercel project is wired for the app code and routes, but hosted database-backed routes require production environment variables to be configured in Vercel. At minimum, set:
+- Entry points are present for local and serverless runtimes:
+  - `server.js`
+  - `api/index.js`
+  - `netlify/functions/server.js`
+- Required runtime variables for hosted DB-backed features:
+  - `SESSION_SECRET`
+  - `DATABASE_URL` or `JAWSDB_URL`
+  - `DB_SSL=true` when required by hosted DB
+- `npm run migrate` should be part of deployment schema workflows.
 
-```text
-SESSION_SECRET
-DATABASE_URL or JAWSDB_URL
-DB_SSL=true if required by the hosted MySQL provider
-```
+## Security notes
 
-Run `npm run migrate` against hosted MySQL before deploying changes that introduce new tables. The server still supports local `sequelize.sync({ force: false })` for developer convenience, but migrations are the safer path for production schema changes.
+- No email or password fields are exposed in public user list/profile APIs.
+- Passwords are hashed with `bcryptjs`.
+- Session cookies are `httpOnly` and `sameSite=lax`; secure flag is enabled in production.
+- CSRF protection is not currently implemented for all state-changing browser actions.
+- Rate limiting is intentionally simple and in-memory (per process).
+
+## Known limitations
+
+- Search and discovery features are text/relational filters; there is no semantic search.
+- The project uses server-rendered views instead of an SPA state layer.
+- DB migration coverage for baseline schemas should be tightened before true production-first operations.
 
 ## Roadmap
 
-Shipped in the MVP:
+See [ROADMAP.md](ROADMAP.md) for the full execution plan for the next agent.
 
-- Full account/session flow
-- Link posting and owner dashboard
-- Comments and one-vote-per-user upvotes
-- Responsive dark UI with inline form feedback
-- Serverless-ready Express runtime
-- Lint, tests, dependency audits, and CI workflow
-- Discovery v1: tags, search, sorting, topic feeds, pagination, and seeded tech topics
-- Personalization v1: saved posts, dashboard tabs, and public contribution profiles
+## Demo links
 
-Future improvements:
-
-- Add password reset and email verification
-- Add editable profile fields, avatars, and profile links
-- Add CSRF protection before broad public traffic
-- Add end-to-end browser tests in CI
-- Add admin moderation tools for spam or broken links
-- Add safe link preview cards after SSRF protections are in place
-
-## Known Limitations
-
-- Hosted Vercel routes need production MySQL/session environment variables before the live deployment is fully usable.
-- The app uses server-rendered Handlebars and light browser JavaScript; there is no client-side SPA state layer.
-- Trending is intentionally simple: it weighs votes, comments, and recency rather than using a complex recommendation system.
-- Seed content is demo/editorial-style data for local QA, not live newsroom content.
-
-## Security Notes
-
-- `.env`, `.netlify`, `.vercel`, and `node_modules` are ignored.
-- Passwords are hashed with bcrypt before storage.
-- Production requires `SESSION_SECRET`.
-- Session cookies are `httpOnly`, `sameSite=lax`, and secure in production.
-- Public user endpoints avoid returning email addresses.
-- Auth and write endpoints have conservative in-memory rate limits.
-- External post links use `rel="noopener noreferrer"`.
-- Link previews are not fetched server-side yet, which avoids SSRF risk until a safe fetch policy exists.
+- Live site: [https://just-tech-news.vercel.app](https://just-tech-news.vercel.app)
 
 ## Credits
 
-Built by Boyd Roberts as a full-stack MVP project.
+Built by Boyd Roberts.
 
 ## License
 
